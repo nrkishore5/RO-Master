@@ -152,8 +152,8 @@ let L=[];
 const seek=(rows,cols)=>{const q=(F.q||'').toLowerCase(),k=vis(cols).includes(F.k)?[F.k]:vis(cols);return q?rows.filter(r=>k.some(c=>String(r[c]??'').toLowerCase().includes(q))):rows};
 const searchBar=cols=>`<select onchange="F.k=this.value;draw()">${opts(vis(cols),F.k,'All fields')}</select><input placeholder="Type and press Enter" value="${h(F.q||'')}" onchange="F.q=this.value.trim();draw()"><button title="Search" aria-label="Search">🔍</button>`;
 const actFound=()=>{const l=actList(),a=actRows(l);const keep=new Set(seek(a,ACOLS));return l.filter((x,i)=>keep.has(a[i]))};
-const actRows=list=>list.map(x=>({...(db.ros[x.code]?row(db.ros[x.code]):{}),'RO Code':x.code,'Activity Name':x.name,Status:x.status,'Date of Update':x.date,'Updated By':x.by}));
-const ACOLS=['RO Code','RO Name','State Office','DO','Oil Co','Activity Name','Status','Date of Update','Updated By'];
+const actRows=list=>list.map(x=>({...(db.ros[x.code]?row(db.ros[x.code]):{}),'RO Code':x.code,'Activity Name':x.name,Status:x.status,Remarks:x.remarks||'','Date of Update':x.date,'Updated By':x.by}));
+const ACOLS=['RO Code','RO Name','State Office','DO','Oil Co','Activity Name','Status','Remarks','Date of Update','Updated By'];
 
 const V={
 Dashboard(){const R=filtered(),codes=new Set(R.map(r=>r['RO Code'])),A=latest().filter(x=>codes.has(x.code)&&(!F.a||x.name==F.a));
@@ -204,7 +204,7 @@ Dashboard(){const R=filtered(),codes=new Set(R.map(r=>r['RO Code'])),A=latest().
  if(r?.changes)s+=`<section><h3>RO code and name changes</h3>${table(['Old Code','Old Name','New Code','New Name','Date','Changed By'],r.changes)}</section>`;
  return s},
 Activities(){const found=actFound(),P=pager('act',found);L=P.rows;
- return`<section><h3>Activity status</h3>${filters()}<div class="row tool">${searchBar(ACOLS)}<select onchange="F.st=this.value;draw()">${opts(ST,F.st,'All statuses')}</select><b>${found.length} records</b><label style="display:inline"><input type=checkbox id=allf> All filtered records</label><span>Set ticked to</span><select id=as>${opts(ST,'Completed')}</select><input id=ad type=date value="${now().slice(0,10)}"><button class=p onclick="addAct()" title="Update status">✔️</button></div>${L.length?`<div class=w><table><tr><th><input type=checkbox onclick="document.querySelectorAll('.ck').forEach(c=>c.checked=this.checked)">${vis(ACOLS).map(c=>`<th>${h(c)}`).join('')}</tr>${actRows(L).map((r,i)=>`<tr><td><input type=checkbox class=ck value=${i}>${vis(ACOLS).map(c=>`<td>${h(r[c])}`).join('')}</tr>`).join('')}</table></div>`:'<p>No activities. The admin can add one in Settings.</p>'}${P.html}</section>`},
+ return`<section><h3>Activity status</h3>${filters()}<div class="row tool">${searchBar(ACOLS)}<select onchange="F.st=this.value;draw()">${opts(ST,F.st,'All statuses')}</select><b>${found.length} records</b><label style="display:inline"><input type=checkbox id=allf> All filtered records</label><span>Set ticked to</span><select id=as>${opts(ST,'Completed')}</select><input id=ad type=date value="${now().slice(0,10)}"><button class=p onclick="addAct()" title="Update status">✔️</button></div><div class=row><label style="display:inline">Bulk update (CSV or Excel) <input type=file accept=".csv,.xlsx,.xls" onchange="uploadActs(this)"></label><button title="Download CSV for bulk update" aria-label="Download CSV for bulk update" onclick="template()">⬇️ CSV</button><button title="Delete remarks of ticked" onclick="delRems()">🗑️ Remarks</button></div>${L.length?`<div class=w><table><tr><th><input type=checkbox onclick="document.querySelectorAll('.ck').forEach(c=>c.checked=this.checked)">${vis(ACOLS).map(c=>`<th>${h(c)}`).join('')}</tr>${actRows(L).map((r,i)=>`<tr><td><input type=checkbox class=ck value=${i}>${vis(ACOLS).map(c=>`<td>${c=='Remarks'?remCell(i):h(r[c])}`).join('')}</tr>`).join('')}</table></div>`:'<p>No activities. The admin can add one in Settings.</p>'}${P.html}</section>`},
 Reports(){const P=pager('rep',seek(filtered(),all()));return`<section><div class=one>${filters()}<div class="row tool">${searchBar(all())}<select id=rt><option value=ro>RO report</option><option value=act>Activity report</option></select>${[['pdf','PDF','#d93025'],['xlsx','XLS','#107c41'],['csv','CSV','#2f7fd1']].map(([f,l,c])=>`<button title="Download ${l}" aria-label="Download ${l}" onclick="exp('${f}')" style="padding:3px 8px"><svg width="28" height="32" viewBox="0 0 28 32"><path d="M4 1h15l7 7v23H4z" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M19 1v7h7" fill="none" stroke="${c}" stroke-width="2"/><rect y="15" width="24" height="11" rx="2" fill="${c}"/><text x="12" y="23.5" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff">${l}</text></svg></button>`).join('')}</div></div>${table(vis(all()),P.rows)}${P.html}</section>`},
 Notes(){const n=db.notes.find(x=>x.id===ne);
  return`<section><button class=p title="Add note" aria-label="Add note" onclick="ne=0;draw()">➕</button>${ne!==null?`<div style="margin-top:12px"><label>Title<input id=nt style="width:100%" value="${h(n?.title)}"></label><label>Note<textarea id=nb rows=6 style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">${h(n?.body)}</textarea></label><div class=row><button class=p onclick="saveNote()">💾 Save</button><button onclick="ne=null;draw()">Cancel</button></div></div>`:''}</section>${[...db.notes].reverse().map(x=>`<section><h3>${h(x.title)}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">${h(x.body)}</div><div class=row><span class=dash-muted>${h(x.by)}, ${x.date}</span><button title="Edit" aria-label="Edit" onclick="ne=${x.id};draw();scrollTo(0,0)">✏️</button><button title="Delete" aria-label="Delete" onclick="delNote(${x.id})">🗑️</button></div></section>`).join('')||'<section>No notes yet. Tap ➕ to add one.</section>'}`},
@@ -236,7 +236,7 @@ function saveRO(){const g=p=>Object.fromEntries([...document.querySelectorAll(`[
  const changed=put(code,add?m:{},g('e'));save();alert(changed||add?'Saved':'Same as the last record, nothing added');add=false;sel=code;draw()}
 function addAct(){const every=$('allf').checked,t=every?actFound():[...document.querySelectorAll('.ck:checked')].map(c=>L[c.value]);if(!t.length)return alert('Tick at least one RO');
  if(every&&!confirm('Update all '+t.length+' filtered records?'))return;
- t.forEach(x=>db.acts.push({code:x.code,name:x.name,status:$('as').value,date:$('ad').value,by:me}));save();draw()}
+ const status=$('as').value,date=$('ad').value;t.forEach(x=>setAct(x,{status,date}));save();draw()}
 function addDef(){const name=$('dn').value.trim(),f=$('df').files[0];if(!name)return alert('Enter the activity name');
  let d=db.defs.find(x=>x.name.toLowerCase()==name.toLowerCase());if(d&&!f)return alert('This activity exists. Choose an RO code file to re-map it.');
  const done=codes=>{if(!d){d={name,co:$('dc').value};db.defs.push(d)}if(codes)d.codes=codes;save();if(codes)alert(codes.length+' ROs mapped');draw()};
@@ -372,6 +372,30 @@ function approve(id){const q=reqs.find(x=>x.id===id);if(!q)return;const code=q.d
  if(!old)r.by=by;if(changed){r.hist.at(-1).by=by;delete r.up}
  save();dropReq(id);reqs=reqs.filter(x=>x.id!==id);if($('bc'))$('bc').textContent=reqs.length||'';draw()}
 function reject(id){if(confirm('Reject and delete this request?')){dropReq(id);reqs=reqs.filter(x=>x.id!==id);draw()}}
+// ---- remarks and bulk activity update ----
+let rem=null;
+function setAct(x,ch){const n={...x,...ch,date:ch.date||now().slice(0,10),by:me},i=db.acts.findIndex(a=>a.code==n.code&&a.name==n.name);if(i<0)db.acts.push(n);else db.acts[i]=n}
+function remCell(i){const x=L[i],k=x.code+'|'+x.name,b=(label,icon,fn)=>`<button title="${label}" aria-label="${label}" onclick="${fn}">${icon}</button>`;
+ return rem===k?`<input id=rmk maxlength=500 value="${h(x.remarks)}" onkeydown="if(event.key=='Enter')saveRem(${i})"> ${b('Save','💾',`saveRem(${i})`)}${b('Cancel','✖','rem=null;draw()')}`
+ :`${h(x.remarks)} ${b(x.remarks?'Edit remarks':'Add remarks',x.remarks?'✏️':'➕',`editRem(${i})`)}${x.remarks?b('Delete remarks','🗑️',`delRem(${i})`):''}`}
+function editRem(i){rem=L[i].code+'|'+L[i].name;draw();$('rmk').focus()}
+function saveRem(i){setAct(L[i],{remarks:$('rmk').value.trim()});rem=null;save();draw()}
+function delRem(i){if(confirm('Delete this remark?')){setAct(L[i],{remarks:''});save();draw()}}
+function delRems(){const t=($('allf').checked?actFound():[...document.querySelectorAll('.ck:checked')].map(c=>L[c.value])).filter(x=>x.remarks);
+ if(!t.length)return alert('Tick ROs that have remarks');if(!confirm('Delete remarks of '+t.length+' records?'))return;t.forEach(x=>setAct(x,{remarks:''}));save();draw()}
+function template(){const cols=['RO Code',...vis(['RO Name']),'Activity Name','Status','Remarks'],data=actRows(actFound()).map(r=>cols.map(c=>r[c]??''));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cols,...data]),'Activities');XLSX.writeFile(wb,'activity_update.csv',{bookType:'csv'})}
+function uploadActs(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
+ const wb=XLSX.read(rd.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+ const names={};Object.values(db.ros).forEach(r=>(names[key(r.m['RO Name']||'')]||=[]).push(r.m['RO Code']));
+ const cur_=new Map(latest().map(x=>[x.code+'|'+x.name.toLowerCase(),x])),todo=new Map(),bad=[];let same=0;
+ rows.forEach((row,i)=>{const g={};for(const k in row)g[key(k)]=String(row[k]).trim();
+  const same_=names[key(g.roname||'')]||[],code=g.rocode||(g.roname&&same_.length==1?same_[0]:''),x=cur_.get(code+'|'+String(g.activityname).toLowerCase());
+  const st=g.status?ST.find(s=>s.toLowerCase()==g.status.toLowerCase()):x?.status;
+  if(!x||!st)return bad.push(i+2);const remarks=g.remarks?g.remarks.slice(0,500):x.remarks||'';
+  if(st==x.status&&remarks==(x.remarks||''))return same++;todo.set(x.code+'|'+x.name,[x,{status:st,remarks}])});
+ el.value='';const note=`No change: ${same}\nSkipped: ${bad.length}`+(bad.length?` (file rows ${bad.slice(0,10).join(', ')}). Check the RO code, activity name and status.`:'');
+ if(!todo.size)return alert(note);if(!confirm(`Update ${todo.size} records?\n${note}`))return;todo.forEach(([x,ch])=>setAct(x,ch));save();draw()};rd.readAsArrayBuffer(f)}
 function start(){if(typeof firebase=='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE'))return $('app').innerHTML='<main><section>Add your keys to firebase-config.js, then reload. An internet connection is needed.</section></main>';
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();window.onhashchange=()=>location.reload();
  if(location.hash=='#add')return publicForm();draw();
