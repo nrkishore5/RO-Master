@@ -133,8 +133,8 @@ function draw(){const a=$('app');
  db.defs||=[...new Set(db.acts.map(x=>x.name))].map(name=>({name,co:''}));
  if(!me){a.innerHTML=`<div class=lg><div><div class=ic>◈</div><h1>Site Master</h1><p>One platform for retail outlet intelligence, connectivity monitoring, site readiness and activity tracking.</p></div>
  <section><div class=ic>◈</div><h2>Welcome Back</h2><p>Sign in to continue.</p><div onkeydown="if(event.key=='Enter'&&event.target.tagName=='INPUT')login()"><label>Username<input id=u placeholder="Enter username" autocomplete="username"></label><label for=pw>Password</label><div class=pwb><input id=pw type=password placeholder="Enter password" autocomplete="current-password"><button type=button onclick="const p=$('pw'),show=p.type=='password';p.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button></div><p class=err id=er role=alert></p><button class="p go" onclick="login()">Sign In →</button></div><p class=ft>🔒 Authorized Access Only</p></section></div>`;return}
- const tabs=db.roles[db.users[me].role].tabs;if(!tabs.includes(tab))tab=tabs[0];
- a.innerHTML=`<header><b>RO Site Master</b><span>${h(me)} <button title="Dark mode" aria-label="Dark mode" onclick="theme()">🌓</button> <button onclick="logout()" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span></header><nav>${tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()"><i>${ICON[t]}</i>${t}</button>`).join('')}</nav><main>${tab?V[tab]():'No access yet. Ask the admin.'}</main>`}
+ const tabs=db.roles[db.users[me].role].tabs;const boss=db.users[me].role=='Admin';if(!tabs.includes(tab)&&!(boss&&tab=='Requests'))tab=tabs[0];
+ a.innerHTML=`<header><b>RO Site Master</b><span>${h(me)} ${boss?`<button title="Approval requests" aria-label="Approval requests" onclick="openReqs()">🔔<b id=bc style="color:#ffd166;margin-left:3px">${reqs.length||''}</b></button> `:''}<button title="Dark mode" aria-label="Dark mode" onclick="theme()">🌓</button> <button onclick="logout()" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span></header><nav>${tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()"><i>${ICON[t]}</i>${t}</button>`).join('')}</nav><main>${tab?V[tab]():'No access yet. Ask the admin.'}</main>`}
 function theme(){const d=document.body.classList.toggle('dark');try{localStorage.rotheme=d?'dark':''}catch(e){}}
 try{if(localStorage.rotheme)document.body.classList.add('dark')}catch(e){}
 function filtered(){return Object.values(db.ros).map(row).filter(r=>{const d=(r['Added Date']||'').slice(0,10);
@@ -345,9 +345,35 @@ async function saveUser(){const n=$('nu').value.trim(),pw=$('np').value,role=$('
 function delUser(n){if(n==me)return alert('You cannot delete yourself');if(confirm('Remove access for '+n+'?'))fs.collection('users').doc(db.users[n].uid).delete().catch(e=>alert(e.message))}
 function restore(el){el.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.ros)throw 0;if(!confirm('Replace the online data with this backup?'))return;
  db={ros:d.ros,acts:Object.values(Object.fromEntries((d.acts||[]).map(x=>[x.code+'|'+x.name,x]))),defs:d.defs||[...new Set((d.acts||[]).map(x=>x.name))].map(name=>({name,co:''})),notes:d.notes||[],extra:d.extra||[],roles:{...d.roles,Admin:{tabs:[...TABS],hide:[]}},users:db.users};save();draw()}catch(e){alert('Not a valid backup file')}})}
+// ---- public submissions and approval ----
+let reqs=[],seen=null;
+const PUB=['Oil Co','State Office','DO','Phase','SAP code','RO Code','RO Name','RO Address','Latitude','Longitude','RO Contact',...E];
+function publicForm(){document.querySelector('#app').innerHTML=`<main><section><h3>Submit RO details</h3><p>New RO, or network details for an existing RO. It is added after admin approval.</p><div class=g><label>Your name *<input id=pn maxlength=60></label><label>Your mobile<input id=pp maxlength=20></label></div><h3 style="margin-top:14px">RO details</h3><div class=g>${PUB.map(f=>`<label>${f}${f=='RO Code'?' *':''}<input data-p="${f}" maxlength=200></label>`).join('')}</div><div class=row><button class=p onclick="sendReq(this)">Submit</button><span id=er role=alert></span></div></section></main>`}
+async function sendReq(b){const d={};document.querySelectorAll('[data-p]').forEach(i=>{const v=i.value.trim();if(v)d[i.dataset.p]=v});const name=$('pn').value.trim();
+ if(!name||!d['RO Code']||d['RO Code'].length>20)return $('er').textContent='Enter your name and a valid RO Code.';
+ b.disabled=true;$('er').textContent='Sending…';
+ try{await fs.collection('requests').add({name,phone:$('pp').value.trim(),at:firebase.firestore.FieldValue.serverTimestamp(),d});publicForm();$('er').textContent='Sent. It will be added after approval.'}
+ catch(e){b.disabled=false;$('er').textContent='Not sent: '+e.message}}
+function gotReqs(s){reqs=s.docs.map(x=>({id:x.id,...x.data()}));
+ if(seen&&reqs.some(q=>!seen.has(q.id))&&window.Notification?.permission=='granted')try{new Notification('New RO request waiting for approval')}catch(e){}
+ seen=new Set(reqs.map(q=>q.id));if($('bc'))$('bc').textContent=reqs.length||''}
+function openReqs(){tab='Requests';window.Notification?.requestPermission();draw()}
+const link=()=>location.href.split('#')[0]+'#add';
+V.Requests=()=>`<section><h3>Approval requests (${reqs.length})</h3><p>Share this link with outsiders:</p><div class=row><input readonly value="${h(link())}" style="flex:1;min-width:200px" onclick="this.select()"><button title="Copy link" onclick="navigator.clipboard.writeText(link()).then(()=>alert('Link copied'))">📋</button></div></section>`+reqs.map(q=>{const old=db.ros[q.d['RO Code']],x=old?row(old):{};
+ return`<section><h3>${old?'Network details':'New RO'}: ${h(q.d['RO Code'])} ${h(x['RO Name']||q.d['RO Name'])}</h3><p>From ${h(q.name)} ${h(q.phone)}, ${q.at?.toDate().toLocaleString()||''}</p>${table(['Field','Current','Submitted'],PUB.filter(f=>q.d[f]&&(!old||E.includes(f)||f=='Oil Co')).map(f=>({Field:f,Current:x[f],Submitted:q.d[f]})))}<div class=row><button class=p onclick="approve('${q.id}')">✔ Approve</button><button onclick="reject('${q.id}')">✖ Reject</button></div></section>`}).join('');
+const dropReq=id=>fs.collection('requests').doc(id).delete().catch(e=>alert(e.message));
+function approve(id){const q=reqs.find(x=>x.id===id);if(!q)return;const code=q.d['RO Code'],old=db.ros[code];
+ if(/\//.test(code))return alert('Invalid RO code. Reject this request.');
+ if(old&&q.d['Oil Co']&&old.m['Oil Co']&&q.d['Oil Co'].toLowerCase()!=old.m['Oil Co'].toLowerCase()&&!confirm('Oil Co does not match the master. Approve anyway?'))return;
+ const m={},v={};for(const f of PUB)if(q.d[f]){if(E.includes(f))v[f]=String(q.d[f]);else if(!old)m[f]=String(q.d[f])}
+ const changed=put(code,m,v),r=db.ros[code],by=q.name+' (approved by '+me+')';
+ if(!old)r.by=by;if(changed){r.hist.at(-1).by=by;delete r.up}
+ save();dropReq(id);reqs=reqs.filter(x=>x.id!==id);if($('bc'))$('bc').textContent=reqs.length||'';draw()}
+function reject(id){if(confirm('Reject and delete this request?')){dropReq(id);reqs=reqs.filter(x=>x.id!==id);draw()}}
 function start(){if(typeof firebase=='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE'))return $('app').innerHTML='<main><section>Add your keys to firebase-config.js, then reload. An internet connection is needed.</section></main>';
- firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();draw();
+ firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();window.onhashchange=()=>location.reload();
+ if(location.hash=='#add')return publicForm();draw();
  auth.onAuthStateChanged(async u=>{if(!u||me)return;try{const p=(await fs.collection('users').doc(u.uid).get()).data();if(!p){await auth.signOut();return $('er').textContent='This account has no access. Ask the admin.'}
-  me=p.name;db.users={[me]:{...p,uid:u.uid}};$('app').innerHTML='<main><section>Loading data…</section></main>';listen(p.role=='Admin')}catch(e){fail(e)}})}
+  me=p.name;db.users={[me]:{...p,uid:u.uid}};$('app').innerHTML='<main><section>Loading data…</section></main>';listen(p.role=='Admin');if(p.role=='Admin')stop.push(fs.collection('requests').orderBy('at').onSnapshot(gotReqs,e=>console.warn(e.message)))}catch(e){fail(e)}})}
 start();
 </script></body></html>
