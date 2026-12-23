@@ -328,13 +328,14 @@ function rebuild(col){const all=Object.assign({},...Object.values(raw[col]||{}).
  for(const k of[...synced.keys()])if(JSON.parse(k)[0]==col)synced.delete(k);
  flat().forEach((v,k)=>{if(JSON.parse(k)[0]==col)synced.set(k,v)})}
 let timer;const redraw=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))draw()},300)};
-const fail=e=>{alert('Cannot read the database: '+e.message);logout()};
+let leaving=false;
+const fail=e=>{if(leaving||!auth.currentUser)return;leaving=true;alert('Cannot read the database: '+e.message);logout()};
 function listen(isAdmin){const wait=new Set(['ros','acts','defs','notes','meta','roles']);if(isAdmin)wait.add('users');
  [...wait].forEach(col=>stop.push(fs.collection(col).onSnapshot(s=>{
   if(col=='users')db.users=Object.fromEntries(s.docs.map(d=>[d.data().name,{...d.data(),uid:d.id}]));
   else{raw[col]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));rebuild(col)}
   wait.delete(col);if(!ready&&!wait.size){ready=true;draw()}else if(ready)redraw()},fail)))}
-function logout(){auth.signOut().finally(()=>location.reload())}
+function logout(){leaving=true;stop.forEach(f=>f());stop=[];auth.signOut().finally(()=>location.reload())}
 const mail=n=>n.includes('@')?n.toLowerCase():n.toLowerCase().replace(/\s+/g,'.')+'@romaster.app';
 async function login(){$('er').textContent='Signing in…';try{await auth.signInWithEmailAndPassword(mail($('u').value.trim()),$('pw').value)}catch(e){$('er').textContent=e.code=='auth/network-request-failed'?'No internet connection.':'Incorrect username or password.'}}
 async function saveUser(){const n=$('nu').value.trim(),pw=$('np').value,role=$('ur').value,old=db.users[n];if(!n||!role)return alert('Enter user name and role');
