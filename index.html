@@ -1,0 +1,353 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RO Site Master</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243b;--muted:#718096;--line:#e4eaf2;--acc:#087f8c;--head:#eaf3f6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05px}
+header{background:linear-gradient(115deg,#101d35,#173b52 68%,#087f8c);color:#fff;padding:15px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:0;box-shadow:0 5px 22px #10243b22}
+header b{font-size:19px;letter-spacing:.3px}header span{display:flex;align-items:center;gap:12px;font-size:13px}
+header button{background:#ffffff1c!important;color:#fff!important;border:1px solid #ffffff40!important;border-radius:10px!important}
+nav{display:flex;gap:7px;overflow-x:auto;background:#fff;padding:8px 18px;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #15294408;position:sticky;top:0;z-index:5}
+nav button{border:0;background:transparent;border-bottom:3px solid transparent;border-radius:10px;white-space:nowrap;color:#66758a;padding:8px 15px}
+nav button.on{border-color:var(--acc);font-weight:750;color:#087f8c;background:#eaf6f7}
+main{padding:22px;max-width:1440px;margin:auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #1b355008}
+h3{margin:0 0 14px;font-size:16px;letter-spacing:.1px;color:#1b2d46}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:12px;color:#607087;font-weight:600}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid #dce4ee;border-radius:9px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:#0b8790;box-shadow:0 0 0 3px #0b879018}
+.g input,.g select{width:100%;margin-top:5px}
+input[readonly]{background:#f1f4f8;color:#65758a}
+button{cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;font-weight:600}
+button:hover{box-shadow:0 4px 12px #172b4418;transform:translateY(-1px)}
+.p{background:linear-gradient(110deg,#087f8c,#13a0a0);color:#fff;border-color:#087f8c}
+.w{overflow-x:auto;border-radius:10px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);border-left:0;border-right:0;border-top:0;padding:10px 11px;white-space:nowrap;text-align:left}
+th{background:#f2f6fa;color:#52647a;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:hover td{background:#f8fbfd}
+.n{font-size:29px;font-weight:800;letter-spacing:-1px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.k{border-radius:15px;padding:17px;color:#fff;min-height:112px;box-shadow:0 9px 20px #14233b18;position:relative;overflow:hidden}
+.k:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-24px;top:-32px;background:#ffffff16}
+.k .n{font-size:30px;margin:7px 0 3px}.k small{opacity:.84;font-size:12px}
+.dn{width:176px;height:176px;border-radius:50%;display:grid;place-items:center;margin:16px auto}
+.dn b{background:#fff;border-radius:50%;width:116px;height:116px;display:grid;place-items:center;font-size:30px;color:#17243b;box-shadow:inset 0 0 0 1px #edf1f5}
+.bar{display:flex;height:11px;background:#edf1f6;border-radius:20px;overflow:hidden;margin:7px 0 14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dash-hero{padding:23px 25px;border-radius:18px;background:linear-gradient(115deg,#14243d,#1b5263 75%,#087f8c);color:#fff;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:14px;overflow:hidden;position:relative}
+.dash-hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff18;border-radius:50%;right:5%;top:-150px;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff06}
+.dash-hero h2{margin:0 0 6px;font-size:23px}.dash-hero p{margin:0;color:#d4e4eb;font-size:13px}
+.dash-hero .hero-tag{font-size:12px;background:#ffffff18;border:1px solid #ffffff30;padding:9px 13px;border-radius:20px;z-index:1;white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.dash-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 5px 18px #1b355008;min-width:0}
+.dash-card .metric-top{display:flex;justify-content:space-between;align-items:center;color:#66758a;font-size:12px;font-weight:650}
+.metric-icon{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#eaf5f6;font-size:18px}
+.dash-card .metric{font-size:28px;font-weight:800;letter-spacing:-1px;margin:9px 0 2px}
+.dash-card .sub{font-size:11px;color:#8290a2}
+.dash-two{display:grid;grid-template-columns:1.05fr 1fr;gap:15px}
+.dash-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dash-section-title h3{margin:0}
+.dash-muted{font-size:11px;color:#8794a5}
+.state-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#53647a;margin-top:10px}
+.activity-line{font-size:12px;color:#52647a;margin:13px 0 4px;display:flex;justify-content:space-between;gap:10px}
+.empty-note{color:#8491a2;font-size:13px;padding:15px 0}
+@media(max-width:760px){main{padding:12px}.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-two{grid-template-columns:1fr}.dash-hero{padding:18px;align-items:flex-start;flex-direction:column}.dash-hero h2{font-size:20px}header{padding:12px 14px}nav{padding:7px}nav button{padding:8px 11px}}
+@media(max-width:390px){.dash-grid{grid-template-columns:1fr 1fr}.dash-card{padding:12px}.dash-card .metric{font-size:24px}}
+/* Oceanic Pro */
+:root{--bg:#F2F7FB;--card:#fff;--ink:#102A43;--line:#dbe7f0;--acc:#008C9E;--head:#DDF5F7;--soft:#52667d}
+body{background:var(--bg);color:var(--ink)}
+header{background:radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(110deg,#102A43,#008C9E)}
+.dash-hero{background:radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(110deg,#102A43,#008C9E)}
+nav{background:var(--card);gap:10px;padding:10px 16px}
+nav button{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--soft);box-shadow:0 2px 5px #102a4314}
+nav button.on{background:#DDF5F7;color:#102A43;border-color:#38BDF8;box-shadow:0 6px 14px #008c9e40;transform:translateY(-2px)}
+nav i{display:inline;font-size:18px;margin-right:6px}
+h3,.dn b,.state-line b{color:var(--ink)}
+label,.dash-muted,.dash-card .sub,.metric-top,.dash-card .metric-top,.activity-line,.state-line,.dn+.row span{color:var(--soft)!important}
+input,select,button{background:var(--card);color:var(--ink);border-color:var(--line)}
+select{border-radius:999px;min-height:42px}
+.p{background:#008C9E;border-color:#008C9E;color:#fff}
+:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+.dash-card{background:var(--card);box-shadow:0 2px 0 var(--line),0 10px 22px #102a431a;transition:transform .2s,box-shadow .2s}
+.dash-card:hover{transform:translateY(-4px);box-shadow:0 2px 0 #38BDF8,0 16px 28px #102a432b}
+.metric-icon{background:#38bdf82b;color:var(--acc)}
+.dn b{background:var(--card)}
+th{background:var(--head);color:var(--ink)}
+tr:hover td{background:#38bdf814}
+input[readonly],.bar{background:#8aa0b526}
+body.dark{--bg:#081a2b;--card:#102A43;--ink:#e8f1f8;--line:#24486b;--head:#173a5c;--soft:#a9c0d4;--acc:#38BDF8;color-scheme:dark}
+body.dark nav button.on{background:#DDF5F7;color:#102A43}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{justify-content:flex-start}
+nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1;flex:0 0 auto}
+nav i{display:flex;align-items:center;line-height:1;margin:0}
+.lg{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding:24px;background:linear-gradient(115deg,#102A43,#008C9E)}
+.lg>div{color:#fff;max-width:380px;justify-self:center}.lg h1{font-size:36px;margin:10px 0}.lg p{line-height:1.6}.lg .ic{font-size:44px}
+.lg section{width:100%;max-width:410px;justify-self:center;padding:32px;border-radius:22px;box-shadow:0 18px 45px #0004;margin:0}
+.lg section .ic{color:var(--acc)}.lg h2{margin:6px 0}.lg input{width:100%;margin:6px 0 14px;padding:14px}
+.pwb{position:relative}.pwb input{padding-right:70px}.pwb button{position:absolute;right:6px;top:11px;border:0;font-size:13px;color:var(--acc)}
+.lg .go{width:100%;padding:14px;font-weight:700}.err{color:#d64545;min-height:20px;margin:0 0 6px}.ft{text-align:center;font-size:12px;opacity:.7}
+@media(max-width:760px){.lg{grid-template-columns:1fr;align-content:center;text-align:center;padding:16px}.lg section{text-align:left}}
+.tool{margin:8px 0;gap:7px}.tool select,.tool input,.tool button{padding:7px 10px;min-height:38px}.tool input[type=date]{width:145px}
+.lg{grid-column:1/-1}
+@media(min-width:761px){.one{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:3px;margin-bottom:8px}.one>.row{display:contents}
+.one>*,.one>.row>*{flex:0 0 auto;font-size:12px}.one select{max-width:118px;padding:6px 8px}.one input{width:125px;padding:6px 8px}.one input[type=date]{width:122px}.one button{min-width:36px;padding:3px 6px}.one svg{width:22px;height:26px;vertical-align:middle}}
+.cr{text-align:center;font-size:12px;opacity:.75;padding:12px}#sync{position:fixed;right:10px;bottom:10px;background:#102A43;color:#fff;border-radius:8px;padding:6px 10px}#sync:empty{display:none}
+</style></head><body><div id="app"></div><footer class=cr>© Kishore NR. Developed and hosted by Kishore NR.</footer><div id=sync role=status></div>
+<script>
+const M=['Oil Co','State Office','DO','Phase','SAP code','RO Code','RO Name','RO Address','Latitude','Longitude','RO Contact','WSKey','FSE Name','Contract No'];
+const E=['Network Vendor','SDWAN IP','VSAT IP','FCC IP','Server','Teamviewer ID','Teamviewer Password','Dealer Username','Dealer Password'];
+const TABS=['Dashboard','RO details','Activities','Reports','Notes','Settings'];
+let db={ros:{},acts:[],extra:[],roles:{Admin:{tabs:TABS,hide:[]}},users:{}},me,tab,sel='',add=false,F={},act='';
+const $=i=>document.getElementById(i),h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const now=()=>new Date().toLocaleString('sv').slice(0,16);
+const vis=a=>a.filter(f=>!db.roles[db.users[me].role].hide.includes(f));
+const master=()=>[...M,...db.extra];
+const cur=r=>r.hist.at(-1)||{v:{}};
+const CH=['Old RO Code','Old RO Name','Code Changed Date','Code Changed By'];
+const last=r=>r.up&&r.up.date>=(cur(r).date||'')?r.up:cur(r);
+const row=r=>({...Object.fromEntries(['Old Code','Old Name','Date','Changed By'].map((k,i)=>[CH[i],(r.changes||[]).map(c=>c[k]).join('; ')])),...r.m,...cur(r).v,'Added Date':r.date,'Added By':r.by,'Updated Date':last(r).date,'Updated By':last(r).by});
+const all=()=>[...master(),...E,'Added Date','Added By','Updated Date','Updated By',...CH];
+const table=(cols,rows)=>rows.length?`<div class=w><table><tr>${cols.map(c=>`<th>${h(c)}`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${h(r[c])}`).join('')}</tr>`).join('')}</table></div>`:'<p>No records yet.</p>';
+const inp=(f,v,ro,p)=>`<label>${h(f)}<input data-${p}="${h(f)}" value="${h(v)}" ${ro?'readonly':''}></label>`;
+const opts=(a,v,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option ${x==v?'selected':''}>${h(x)}</option>`).join('');
+const uniq=k=>[...new Set(Object.values(db.ros).map(r=>r.m[k]).filter(Boolean))].sort();
+function put(code,m,v){let r=db.ros[code]||={m:{'RO Code':code},hist:[],date:now(),by:me};
+ for(const k in m)if(m[k])r.m[k]=m[k];
+ const old=cur(r).v,n={...old,...v};
+ if(E.every(k=>(n[k]||'')==(old[k]||'')))return false;
+ r.hist.push({v:n,date:now(),by:me});return true}
+
+function draw(){const a=$('app');
+ db.notes||=[];if(!db.roles.Admin.tabs.includes('Notes'))db.roles.Admin.tabs.splice(-1,0,'Notes');
+ db.acts.forEach(x=>{if(x.status=='In progress')x.status='In Progress'});
+ db.defs||=[...new Set(db.acts.map(x=>x.name))].map(name=>({name,co:''}));
+ if(!me){a.innerHTML=`<div class=lg><div><div class=ic>◈</div><h1>Site Master</h1><p>One platform for retail outlet intelligence, connectivity monitoring, site readiness and activity tracking.</p></div>
+ <section><div class=ic>◈</div><h2>Welcome Back</h2><p>Sign in to continue.</p><div onkeydown="if(event.key=='Enter'&&event.target.tagName=='INPUT')login()"><label>Username<input id=u placeholder="Enter username" autocomplete="username"></label><label for=pw>Password</label><div class=pwb><input id=pw type=password placeholder="Enter password" autocomplete="current-password"><button type=button onclick="const p=$('pw'),show=p.type=='password';p.type=show?'text':'password';this.textContent=show?'Hide':'Show'">Show</button></div><p class=err id=er role=alert></p><button class="p go" onclick="login()">Sign In →</button></div><p class=ft>🔒 Authorized Access Only</p></section></div>`;return}
+ const tabs=db.roles[db.users[me].role].tabs;if(!tabs.includes(tab))tab=tabs[0];
+ a.innerHTML=`<header><b>RO Site Master</b><span>${h(me)} <button title="Dark mode" aria-label="Dark mode" onclick="theme()">🌓</button> <button onclick="logout()" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:middle"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span></header><nav>${tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()"><i>${ICON[t]}</i>${t}</button>`).join('')}</nav><main>${tab?V[tab]():'No access yet. Ask the admin.'}</main>`}
+function theme(){const d=document.body.classList.toggle('dark');try{localStorage.rotheme=d?'dark':''}catch(e){}}
+try{if(localStorage.rotheme)document.body.classList.add('dark')}catch(e){}
+function filtered(){return Object.values(db.ros).map(row).filter(r=>{const d=(r['Added Date']||'').slice(0,10);
+ return(!F.s||r['State Office']==F.s)&&(!F.d||r.DO==F.d)&&(!F.from||d>=F.from)&&(!F.to||d<=F.to)&&(!F.o||r['Oil Co']==F.o)&&(!F.a||db.defs.some(x=>x.name==F.a&&fits(x,r)))})}
+const filters=()=>`<div class="row tool"><select onchange="F.o=this.value;draw()">${opts(uniq('Oil Co'),F.o,'All Oil Co')}</select><select onchange="F.s=this.value;draw()">${opts(uniq('State Office'),F.s,'All states')}</select><select onchange="F.d=this.value;draw()">${opts(uniq('DO'),F.d,'All DOs')}</select><select onchange="F.a=this.value;draw()">${opts(db.defs.map(x=>x.name),F.a,'All activities')}</select>Added from<input type=date value="${F.from||''}" onchange="F.from=this.value;draw()">to<input type=date value="${F.to||''}" onchange="F.to=this.value;draw()"></div>`;
+const fits=(d,m)=>d.codes?d.codes.includes(m['RO Code']):!d.co||String(m['Oil Co']||'').toLowerCase()==d.co.toLowerCase();
+const latest=()=>{const u=Object.fromEntries(db.acts.map(x=>[x.code+'|'+x.name,x]));return db.defs.flatMap(d=>Object.values(db.ros).filter(r=>fits(d,r.m)).map(r=>u[r.m['RO Code']+'|'+d.name]||{code:r.m['RO Code'],name:d.name,status:'Pending'}))};
+const actList=()=>{const c=new Set(filtered().map(r=>r['RO Code']));return latest().filter(x=>c.has(x.code)&&(!F.a||x.name==F.a)&&(!F.st||x.status==F.st))};
+const ST=['Pending','RO Offline','Visit Req','Completed','In Progress','Skip this RO'];
+const COL=['#e8a317','#d64545','#8456c9','#2e9e5b','#2f7fd1','#8a94a3'];
+const ICON={Dashboard:'📊','RO details':'⛽',Activities:'📝',Reports:'📑',Notes:'🗒️',Settings:'⚙️'};
+const role=()=>db.roles[db.users[me].role];
+let L=[];
+const seek=(rows,cols)=>{const q=(F.q||'').toLowerCase(),k=vis(cols).includes(F.k)?[F.k]:vis(cols);return q?rows.filter(r=>k.some(c=>String(r[c]??'').toLowerCase().includes(q))):rows};
+const searchBar=cols=>`<select onchange="F.k=this.value;draw()">${opts(vis(cols),F.k,'All fields')}</select><input placeholder="Type and press Enter" value="${h(F.q||'')}" onchange="F.q=this.value.trim();draw()"><button title="Search" aria-label="Search">🔍</button>`;
+const actFound=()=>{const l=actList(),a=actRows(l);const keep=new Set(seek(a,ACOLS));return l.filter((x,i)=>keep.has(a[i]))};
+const actRows=list=>list.map(x=>({...(db.ros[x.code]?row(db.ros[x.code]):{}),'RO Code':x.code,'Activity Name':x.name,Status:x.status,'Date of Update':x.date,'Updated By':x.by}));
+const ACOLS=['RO Code','RO Name','State Office','DO','Oil Co','Activity Name','Status','Date of Update','Updated By'];
+
+const V={
+Dashboard(){const R=filtered(),codes=new Set(R.map(r=>r['RO Code'])),A=latest().filter(x=>codes.has(x.code)&&(!F.a||x.name==F.a));
+ const n=(l,s)=>l.filter(x=>x.status==s).length;let at=0;
+ const pie=ST.map((st,i)=>{const a=at;at+=A.length?n(A,st)/A.length*100:0;return`${COL[i]} ${a}% ${at}%`}).join();
+ const done=n(A,'Completed'),pending=n(A,'Pending'),progress=n(A,'In Progress'),issues=n(A,'RO Offline')+n(A,'Visit Req');
+ const cards=[['Total ROs',R.length,'⛽','All registered retail outlets','#173b52'],['SDWAN Connected',R.filter(r=>r['SDWAN IP']).length,'🌐','Sites with SDWAN IP','#087f8c'],['VSAT Configured',R.filter(r=>r['VSAT IP']).length,'📡','Sites with VSAT details','#4f65a5'],['TeamViewer Ready',R.filter(r=>r['Teamviewer ID']).length,'🖥️','Remote support configured','#a45b36']];
+ const states={};R.forEach(r=>{const k=r['State Office']||'Not set';states[k]=(states[k]||0)+1});const max=Math.max(1,...Object.values(states));
+ const pct=(v,total)=>total?Math.round(v/total*100):0;
+ const sd=v=>R.filter(r=>r['SDWAN IP']&&(r['Network Vendor']+' '+r.Server).toLowerCase().includes(v)).length;
+ const acc=[['TeamViewer',R.filter(r=>r['Teamviewer ID']).length,'#008C9E'],['JIO SDWAN',sd('jio'),'#2f7fd1'],['Hughes SDWAN',sd('hughes'),'#8456c9'],['Access details not available',R.filter(r=>!r['Teamviewer ID']&&!r['SDWAN IP']&&!r['VSAT IP']).length,'#d64545']];
+ const other=R.filter(r=>r['SDWAN IP']&&!/jio|hughes/i.test(r['Network Vendor']+' '+r.Server)).length;if(other)acc.push(['SDWAN, vendor not set or other',other,'#8a94a3']);
+ const g=[0,0,0,0,0,0];R.forEach(r=>{const v=(r['Network Vendor']+' '+r.Server).toLowerCase();g[r['SDWAN IP']?(v.includes('jio')?0:v.includes('hughes')?1:2):r['Teamviewer ID']?3:r['VSAT IP']?4:5]++});
+ const GN=['JIO SDWAN','Hughes SDWAN','Other SDWAN','TeamViewer only','VSAT only','Not available'],GC=['#2f7fd1','#8456c9','#8a94a3','#008C9E','#e8a317','#d64545'];let z=0;
+ if(g[4])acc.push(['VSAT only',g[4],'#e8a317']);
+ const ring=g.map((v,i)=>{const a=z;z+=R.length?v/R.length*100:0;return`${GC[i]} ${a}% ${z}%`}).join();
+ return`<div class=dash-hero><div><h2>Operations Overview</h2><p>RO network intelligence · Site readiness · Activity performance</p></div><div class=hero-tag>📍 ${R.length} outlets in current view</div></div>
+ ${filters()}
+ <div class=dash-two><section><div class=dash-section-title><h3>RO master access details</h3><span class=dash-muted>${R.length} ROs</span></div>
+ ${acc.map(([k,v,c])=>`<div class=state-line><span>${k}</span><b>${v} (${pct(v,R.length)}%)</b></div><div class=bar><div style="width:${pct(v,R.length)}%;background:${c}"></div></div>`).join('')}</section>
+ <section><div class=dash-section-title><h3>Access type share</h3><span class=dash-muted>Each RO counted once</span></div>
+ <div class=dn style="width:230px;height:230px;background:${R.length?`conic-gradient(${ring})`:'var(--line)'}"><b style="width:145px;height:145px">${R.length}</b></div>
+</section></div>
+ <div class=dash-grid>${cards.map(([k,v,ic,sub,color])=>`<div class=dash-card><div class=metric-top><span>${k}</span><span class=metric-icon>${ic}</span></div><div class=metric>${v}</div><div class=sub>${sub}</div><div class=bar><div style="width:${pct(v,R.length)}%;background:${color};border-radius:20px"></div></div></div>`).join('')}</div>
+ <div class=dash-two>
+ <section><div class=dash-section-title><h3>Activity Status Snapshot</h3><span class=dash-muted>${A.length} tracked items</span></div>
+ <div class=dn style="background:${A.length?`conic-gradient(${pie})`:'var(--line)'}"><b>${A.length}</b></div>
+ <div class=row style="justify-content:center;gap:13px">${ST.map((st,i)=>`<span style="font-size:11px;color:#607087"><span class=dot style="background:${COL[i]}"></span>${st} <b style="color:#203149">${n(A,st)}</b></span>`).join('')}</div>
+ <div class=bar style="height:9px;margin-top:15px">${ST.map((st,i)=>`<div style="width:${A.length?n(A,st)/A.length*100:0}%;background:${COL[i]}"></div>`).join('')}</div>
+ <div class=dash-muted>${pct(done,A.length)}% completion rate · ${pending} pending · ${progress} in progress</div></section>
+ <section><div class=dash-section-title><h3>Activity Performance</h3><span class=dash-muted>By activity</span></div>
+ ${db.defs.map(d=>{const l=A.filter(x=>x.name==d.name);return l.length?`<div class=activity-line><b>${h(d.name)}</b><span>${n(l,'Completed')} / ${l.length} completed · ${pct(n(l,'Completed'),l.length)}%</span></div><div class=bar>${ST.map((st,i)=>`<div title="${st}: ${n(l,st)}" style="width:${n(l,st)/l.length*100}%;background:${COL[i]}"></div>`).join('')}</div>`:''}).join('')||'<div class=empty-note>No activities configured yet. Add activities from Settings.</div>'}
+ <div class=dash-muted>Status distribution across the selected RO population.</div></section>
+ </div>
+ <section><div class=dash-section-title><h3>RO Distribution by State Office</h3><span class=dash-muted>${Object.keys(states).length} offices</span></div>
+ ${Object.entries(states).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class=state-line><span>${h(k)}</span><b>${v} <span class=dash-muted>(${pct(v,R.length)}%)</span></b></div><div class=bar><div style="width:${v/max*100}%;background:linear-gradient(90deg,#087f8c,#55b9b5);border-radius:20px"></div></div>`).join('')||'<div class=empty-note>No RO records match the selected filters.</div>'}</section>
+ <div class=dash-grid style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class=dash-card><div class=metric-top>Completed activities <span class=metric-icon>✓</span></div><div class=metric>${done}</div><div class=sub>${pct(done,A.length)}% of tracked activity items</div></div>
+ <div class=dash-card><div class=metric-top>Pending activities <span class=metric-icon>◷</span></div><div class=metric>${pending}</div><div class=sub>Awaiting action or update</div></div>
+ <div class=dash-card><div class=metric-top>Attention required <span class=metric-icon>!</span></div><div class=metric>${issues}</div><div class=sub>Offline or visit requested</div></div>
+ </div>`},
+'RO details'(){const r=db.ros[sel];
+ let s=`<section><div class=row><input id=code list=codes placeholder="RO Code" autocomplete="off" value="${h(sel||q)}" oninput="autoFind(this.value)"><datalist id=codes>${Object.keys(db.ros).map(c=>`<option value="${h(c)}">`).join('')}</datalist><button onclick="find()" title="Show RO">🔍</button>${role().add!==false?`<button class=p title="New RO" onclick="add=true;sel='';q='';draw()">➕</button>`:''}</div></section>`;
+ if(!r&&!add)return s;
+ const x=r?row(r):{};
+ s+=`<section><h3>${add?'New RO':h(x['RO Name'])+' ('+h(sel)+')'} ${r&&role().add!==false&&role().edit!==false?`<button title="Change RO code and name" aria-label="Change RO code and name" onclick="$('chg').hidden=!$('chg').hidden">✏️</button>`:''}</h3>${r?`<div id=chg hidden><div class=g><label>New RO Code<input id=nc value="${h(sel)}"></label><label>New RO Name<input id=nn value="${h(x['RO Name'])}"></label></div><div class=row><button class=p onclick="changeRO()">Save new code and name</button></div></div>`:''}<div class=g>${vis(master()).map(f=>inp(f,x[f],!add,'m')).join('')}</div><h3 style="margin-top:14px">Site network details</h3><div class=g>${vis(E).map(f=>inp(f,x[f],!add&&role().edit===false,'e')).join('')}</div><div class=row>${add||role().edit!==false?`<button class=p title="Save details" onclick="saveRO()">💾</button>`:''}${r&&x['Updated Date']?`Last added by ${h(x['Updated By'])} on ${x['Updated Date']}`:''}</div></section>`;
+ if(r)s+=`<section><h3>History for this RO code</h3>${table(vis([...E,'Date','Added By']),r.hist.map(e=>({...e.v,Date:e.date,'Added By':e.by})).reverse())}</section>`;
+ if(r?.changes)s+=`<section><h3>RO code and name changes</h3>${table(['Old Code','Old Name','New Code','New Name','Date','Changed By'],r.changes)}</section>`;
+ return s},
+Activities(){const found=actFound(),P=pager('act',found);L=P.rows;
+ return`<section><h3>Activity status</h3>${filters()}<div class="row tool">${searchBar(ACOLS)}<select onchange="F.st=this.value;draw()">${opts(ST,F.st,'All statuses')}</select><b>${found.length} records</b><label style="display:inline"><input type=checkbox id=allf> All filtered records</label><span>Set ticked to</span><select id=as>${opts(ST,'Completed')}</select><input id=ad type=date value="${now().slice(0,10)}"><button class=p onclick="addAct()" title="Update status">✔️</button></div>${L.length?`<div class=w><table><tr><th><input type=checkbox onclick="document.querySelectorAll('.ck').forEach(c=>c.checked=this.checked)">${vis(ACOLS).map(c=>`<th>${h(c)}`).join('')}</tr>${actRows(L).map((r,i)=>`<tr><td><input type=checkbox class=ck value=${i}>${vis(ACOLS).map(c=>`<td>${h(r[c])}`).join('')}</tr>`).join('')}</table></div>`:'<p>No activities. The admin can add one in Settings.</p>'}${P.html}</section>`},
+Reports(){const P=pager('rep',seek(filtered(),all()));return`<section><div class=one>${filters()}<div class="row tool">${searchBar(all())}<select id=rt><option value=ro>RO report</option><option value=act>Activity report</option></select>${[['pdf','PDF','#d93025'],['xlsx','XLS','#107c41'],['csv','CSV','#2f7fd1']].map(([f,l,c])=>`<button title="Download ${l}" aria-label="Download ${l}" onclick="exp('${f}')" style="padding:3px 8px"><svg width="28" height="32" viewBox="0 0 28 32"><path d="M4 1h15l7 7v23H4z" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M19 1v7h7" fill="none" stroke="${c}" stroke-width="2"/><rect y="15" width="24" height="11" rx="2" fill="${c}"/><text x="12" y="23.5" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff">${l}</text></svg></button>`).join('')}</div></div>${table(vis(all()),P.rows)}${P.html}</section>`},
+Notes(){const n=db.notes.find(x=>x.id===ne);
+ return`<section><button class=p title="Add note" aria-label="Add note" onclick="ne=0;draw()">➕</button>${ne!==null?`<div style="margin-top:12px"><label>Title<input id=nt style="width:100%" value="${h(n?.title)}"></label><label>Note<textarea id=nb rows=6 style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)">${h(n?.body)}</textarea></label><div class=row><button class=p onclick="saveNote()">💾 Save</button><button onclick="ne=null;draw()">Cancel</button></div></div>`:''}</section>${[...db.notes].reverse().map(x=>`<section><h3>${h(x.title)}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">${h(x.body)}</div><div class=row><span class=dash-muted>${h(x.by)}, ${x.date}</span><button title="Edit" aria-label="Edit" onclick="ne=${x.id};draw();scrollTo(0,0)">✏️</button><button title="Delete" aria-label="Delete" onclick="delNote(${x.id})">🗑️</button></div></section>`).join('')||'<section>No notes yet. Tap ➕ to add one.</section>'}`},
+Settings(){const roles=Object.keys(db.roles),admin=db.users[me].role=='Admin';
+ let s=`<section><h3>Upload RO master (Excel)</h3><input type=file accept=".xlsx,.xls,.csv" onchange="upload(this,false)"><h3 style="margin-top:14px">Upload FSE mapping (RO Code, FSE Name, Contract No)</h3><input type=file accept=".xlsx,.xls,.csv" onchange="upload(this,true)"></section><section><h3>Extra RO fields</h3><div class=row><input id=nf placeholder="Field name"><button onclick="addField()" title="Add field">➕</button></div>${h(db.extra.join(', '))}</section>`;
+ if(admin)s+=`<section><h3>Activities</h3><div class=row><input id=dn placeholder="Activity name"><select id=dc>${opts(uniq('Oil Co'),'','All Oil Co')}</select><label>RO codes (optional)<input type=file id=df accept=".xlsx,.xls,.csv"></label><button class=p onclick="addDef()" title="Add activity">➕</button></div>${db.defs.map(d=>`<div class=row>${h(d.name)} (${d.codes?d.codes.length+' mapped ROs':h(d.co||'All Oil Co')})<button data-n="${h(d.name)}" onclick="delDef(this.dataset.n)" title="Delete">🗑️</button></div>`).join('')}</section><section><h3>Roles</h3><div class=row><select id=rn onchange="loadRole()">${opts(roles.filter(r=>r!='Admin'),'','New role')}</select><input id=nr placeholder="New role name"></div><p>Tabs this role can open</p><div class=row>${TABS.map(t=>`<label><input type=checkbox class=rt value="${t}"> ${t}</label>`).join('')}</div><p>RO details rights</p><div class=row><label><input type=checkbox id=cadd> Add new RO</label><label><input type=checkbox id=cedit> Edit network details</label></div><p>Details visible to this role</p><div class=row>${[...new Set([...all(),...ACOLS])].map(f=>`<label><input type=checkbox class=rh value="${h(f)}"> ${h(f)}</label>`).join('')}</div><button class=p onclick="saveRole()" title="Save role">💾</button></section><section><h3>Users</h3><div class=row><input id=nu placeholder="User name"><input id=np placeholder="Password"><select id=ur>${opts(roles,'','Select role')}</select><button class=p onclick="saveUser()" title="Save user">💾</button></div>${`<div class=w><table><tr><th>User<th>Role<th>Action</tr>${Object.entries(db.users).map(([u,o])=>`<tr><td>${h(u)}<td>${h(o.role)}<td><button data-u="${h(u)}" onclick="editUser(this.dataset.u)" title="Edit">✏️</button> <button data-u="${h(u)}" onclick="delUser(this.dataset.u)" title="Delete">🗑️</button></tr>`).join('')}</table></div>`}</section><section><h3>Backup</h3><div class=row><button onclick="backup()" title="Download backup">⬇️</button>Restore<input type=file accept=.json onchange="restore(this)"></div></section><section><h3>Clean-up</h3><div class=row><select id=cl><option value="">Choose what to delete</option><option value=updates>Activity updates only</option><option value=acts>All activities</option><option value=ro>All RO records and updates</option></select><button onclick="cleanup()" title="Delete">🗑️</button></div></section>`;
+ return s}};
+
+let q='';
+function autoFind(v){q=v.trim();const m=db.ros[q]?q:'';if(m===sel&&!add)return;sel=m;add=false;draw();const i=$('code');i.value=v;i.focus()}
+function changeRO(){const c=$('nc').value.trim(),n=$('nn').value.trim(),old=sel,r=db.ros[old],on=r.m['RO Name']||'';
+ if(!c||!n)return alert('Enter both the RO code and name');if(c==old&&n==on)return alert('Nothing has changed');if(c!=old&&db.ros[c])return alert('This RO code already exists');
+ if(!confirm('Change '+old+' '+on+' to '+c+' '+n+'?'))return;
+ (r.changes||=[]).push({'Old Code':old,'Old Name':on,'New Code':c,'New Name':n,Date:now(),'Changed By':me});r.m['RO Code']=c;r.m['RO Name']=n;
+ if(c!=old){db.ros[c]=r;delete db.ros[old];db.acts.forEach(x=>{if(x.code==old)x.code=c});db.defs.forEach(d=>{if(d.codes)d.codes=d.codes.map(k=>k==old?c:k)})}
+ sel=q=c;save();draw()}
+let ne=null;
+function saveNote(){const title=$('nt').value.trim(),body=$('nb').value.trim();if(!title)return alert('Enter a title');let n=db.notes.find(x=>x.id===ne);if(!n){n={id:Date.now()};db.notes.push(n)}Object.assign(n,{title,body,by:me,date:now()});ne=null;save();draw()}
+function delNote(id){if(!confirm('Delete this note?'))return;db.notes=db.notes.filter(x=>x.id!==id);if(ne===id)ne=null;save();draw()}
+function pager(k,list){const sig=[F.o,F.s,F.d,F.a,F.from,F.to,F.k,F.q,F.st].join('|');if(sig!==F.sig){F.sig=sig;F.pg={}}
+ F.pg||={};const size=F.size||20,pages=Math.max(1,Math.ceil(list.length/size)),n=Math.min(Math.max(F.pg[k]||1,1),pages);F.pg[k]=n;
+ const go=(to,icon,label,off)=>`<button title="${label}" aria-label="${label}" ${off?'disabled style="opacity:.4"':''} onclick="F.pg.${k}=${to};draw()">${icon}</button>`;
+ return{rows:list.slice((n-1)*size,n*size),html:`<div class=row>${go(1,'«','First page',n==1)}${go(n-1,'‹','Previous page',n==1)}<span>Page ${n} of ${pages}</span>${go(n+1,'›','Next page',n==pages)}${go(pages,'»','Last page',n==pages)}<span>Lines per page</span><input type=number min=1 max=1000 list=sizes value=${size} style="width:90px" aria-label="Lines per page" onchange="setSize(this.value)"><datalist id=sizes><option value=20><option value=50><option value=100><option value=500></datalist><span class=dash-muted>${list.length} records</span></div>`}}
+function setSize(v){F.size=Math.min(1000,Math.max(1,parseInt(v)||20));F.pg={};draw()}
+function find(){const c=$('code').value.trim();add=false;sel=db.ros[c]?c:'';if(!sel)alert('RO code not found. Use + New RO to add it.');draw()}
+function saveRO(){const g=p=>Object.fromEntries([...document.querySelectorAll(`[data-${p}]`)].map(i=>[i.dataset[p],i.value.trim()]));
+ const m=g('m'),code=add?m['RO Code']:sel;if(!code)return alert('Enter the RO Code');
+ if(add&&db.ros[code])return alert('This RO code already exists');
+ const changed=put(code,add?m:{},g('e'));save();alert(changed||add?'Saved':'Same as the last record, nothing added');add=false;sel=code;draw()}
+function addAct(){const every=$('allf').checked,t=every?actFound():[...document.querySelectorAll('.ck:checked')].map(c=>L[c.value]);if(!t.length)return alert('Tick at least one RO');
+ if(every&&!confirm('Update all '+t.length+' filtered records?'))return;
+ t.forEach(x=>db.acts.push({code:x.code,name:x.name,status:$('as').value,date:$('ad').value,by:me}));save();draw()}
+function addDef(){const name=$('dn').value.trim(),f=$('df').files[0];if(!name)return alert('Enter the activity name');
+ let d=db.defs.find(x=>x.name.toLowerCase()==name.toLowerCase());if(d&&!f)return alert('This activity exists. Choose an RO code file to re-map it.');
+ const done=codes=>{if(!d){d={name,co:$('dc').value};db.defs.push(d)}if(codes)d.codes=codes;save();if(codes)alert(codes.length+' ROs mapped');draw()};
+ if(!f)return done();const rd=new FileReader();rd.onload=()=>{const wb=XLSX.read(rd.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+ let i=(a[0]||[]).findIndex(h=>key(String(h))=='rocode');if(i<0)i=0;
+ const codes=[...new Set(a.map(r=>String(r[i]??'').trim()).filter(c=>db.ros[c]))];if(!codes.length)return alert('No RO codes in this file match the master');done(codes)};rd.readAsArrayBuffer(f)}
+function delDef(n){if(!confirm('Delete activity "'+n+'" and its updates?'))return;db.defs=db.defs.filter(d=>d.name!=n);db.acts=db.acts.filter(x=>x.name!=n);F.a='';save();draw()}
+function editUser(n){$('nu').value=n;$('np').value='';$('np').placeholder='Blank keeps password';$('ur').value=db.users[n].role}
+function cleanup(){const what=$('cl').value;if(!what)return alert('Choose what to delete');if(prompt('Take a backup first. Type DELETE to confirm.')!='DELETE')return;
+ if(what=='updates')db.acts=[];if(what=='acts'){db.acts=[];db.defs=[]}if(what=='ro'){db.ros={};db.acts=[];sel='';F={}}save();alert('Clean-up done');draw()}
+const key=s=>s.toLowerCase().replace(/[^a-z0-9_]/g,'');
+function upload(el,fse){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
+ const wb=XLSX.read(rd.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+ const map={};[...master(),...E].forEach(k=>map[key(k)]=k);
+ Object.assign(map,{roadderess:'RO Address',roaddress:'RO Address',address:'RO Address',lat:'Latitude',long:'Longitude',attitude:'Longitude',contact:'RO Contact',contactno:'RO Contact',contactnumber:'RO Contact',rocontactno:'RO Contact',rocontactnumber:'RO Contact',mobileno:'RO Contact',fsecontract:'Contract No',fsecontractno:'Contract No',sdwanipvsatip:'SDWAN IP',password:'Teamviewer Password',password_1:'Dealer Password'});
+ const moved={};Object.values(db.ros).forEach(r=>(r.changes||[]).forEach(c=>{if(c['Old Code']!==r.m['RO Code'])moved[c['Old Code']]=r.m['RO Code']}));
+ const added=new Set(),updated=new Set(),same=new Set(),bad=[],ignored=new Set();let skip=0;
+ rows.forEach(x=>{const m={},v={};for(const k in x){const n=map[key(k)],val=String(x[k]).trim();if(!val)continue;if(n)(E.includes(n)?v:m)[n]=val;else if(!k.startsWith('__'))ignored.add(k)}
+  let c=m['RO Code'];if(!c)return skip++;if(!db.ros[c]&&moved[c]){c=moved[c];delete m['RO Name']}m['RO Code']=c;
+  const old=db.ros[c];if(fse&&!old)return skip++;
+  const oil=old?.m['Oil Co'];if(oil&&m['Oil Co']&&oil.toLowerCase()!==m['Oil Co'].toLowerCase())return bad.push(c);
+  const before=old&&JSON.stringify([old.m,cur(old).v]);
+  put(c,fse?{'FSE Name':m['FSE Name'],'Contract No':m['Contract No']}:m,fse?{}:v);
+  const r=db.ros[c];if(!old)added.add(c);else if(JSON.stringify([r.m,cur(r).v])!==before){r.up={date:now(),by:me};if(!added.has(c))updated.add(c)}else same.add(c)});
+ updated.forEach(c=>same.delete(c));added.forEach(c=>same.delete(c));
+ save();el.value='';alert(`New ROs: ${added.size}\nUpdated: ${updated.size}\nNo change: ${same.size}\nRows skipped: ${skip}`+(bad.length?`\nOil Co does not match, not updated: ${bad.length} (${bad.slice(0,5).join(', ')})`:'')+(ignored.size?`\nColumns ignored: ${[...ignored].join(', ')}`:''));draw()};rd.readAsArrayBuffer(f)}
+function addField(){const n=$('nf').value.trim();if(n&&![...all()].includes(n)){db.extra.push(n);save();draw()}}
+function loadRole(){const r=db.roles[$('rn').value]||{add:false,edit:false,tabs:[],hide:[...document.querySelectorAll('.rh')].map(c=>c.value)};$('cadd').checked=r.add!==false;$('cedit').checked=r.edit!==false;document.querySelectorAll('.rt').forEach(c=>c.checked=r.tabs.includes(c.value));document.querySelectorAll('.rh').forEach(c=>c.checked=!r.hide.includes(c.value))}
+function saveRole(){const n=$('rn').value||$('nr').value.trim();if(!n||n=='Admin')return alert('Enter a role name other than Admin');const g=c=>[...document.querySelectorAll(c+':checked')].map(x=>x.value);db.roles[n]={tabs:g('.rt'),hide:[...document.querySelectorAll('.rh:not(:checked)')].map(x=>x.value),add:$('cadd').checked,edit:$('cedit').checked};save();draw()}
+function exp(f){const t=$('rt').value,cols=vis(t=='ro'?all():ACOLS),R=seek(filtered(),all());
+ const grid=(c,rows)=>[c,...rows.map(r=>c.map(k=>r[k]??''))];
+ if(f=='xlsx')return workbook(R,t=='act').catch(e=>alert('Excel download failed: '+e.message));
+ if(!cols.length)return alert('No details are visible to your role');
+ const data=grid(cols,t=='ro'?R:actRows(actFound())),name=(t=='ro'?'RO_report.':'Activity_report.')+f;
+ if(f=='pdf'){const d=new jspdf.jsPDF({orientation:'landscape',format:'a3',compress:true});d.autoTable({head:[data[0]],body:data.slice(1),styles:{fontSize:cols.length>15?5:8,cellPadding:1},margin:6});return d.save(name)}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'Report');XLSX.writeFile(wb,name,{bookType:f})}
+function canvas(title,w,hh){const c=document.createElement('canvas');c.width=w*2;c.height=hh*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,w,hh);g.strokeStyle='#dbe7f0';g.strokeRect(0,0,w,hh);g.fillStyle='#14335c';g.font='bold 15px Arial';g.fillText(title,14,24);g.font='12px Arial';return[c,g]}
+function donut(title,items){const[c,g]=canvas(title,420,360),total=items.reduce((a,x)=>a+x[1],0);let a=-Math.PI/2;
+ items.forEach(([k,v,col],i)=>{const b=a+(total?v/total*Math.PI*2:0);g.beginPath();g.arc(120,190,95,a,b);g.arc(120,190,55,b,a,true);g.fillStyle=col;g.fill();a=b;g.fillRect(235,100+i*28,11,11);g.fillStyle='#102A43';g.fillText(k+': '+v,252,110+i*28)});
+ g.font='bold 24px Arial';g.textAlign='center';g.fillText(total,120,198);return c.toDataURL('image/png')}
+function bars(title,rows,keys,cols){const[c,g]=canvas(title,560,360),top=rows.slice(0,10),max=Math.max(1,...top.map(r=>r[1].reduce((a,b)=>a+b,0))),step=270/Math.max(1,top.length);
+ top.forEach(([k,v],i)=>{const y=42+i*step;let x=140;g.fillStyle='#102A43';g.fillText(String(k).slice(0,18),14,y+13);v.forEach((n,j)=>{const w=n/max*360;g.fillStyle=cols[j];g.fillRect(x,y,w,Math.min(18,step-6));x+=w});g.fillStyle='#102A43';g.fillText(v.reduce((a,b)=>a+b,0),x+6,y+13)});
+ let x=14;keys.forEach((k,j)=>{g.fillStyle=cols[j];g.fillRect(x,334,10,10);g.fillStyle='#102A43';g.fillText(k,x+14,343);x+=g.measureText(k).width+28});return c.toDataURL('image/png')}
+async function workbook(R,isAct){const codes=new Set(R.map(r=>r['RO Code'])),A=latest().filter(x=>codes.has(x.code)&&(!F.a||x.name==F.a));
+ const kind=r=>{const v=(r['Network Vendor']+' '+r.Server).toLowerCase();return r['SDWAN IP']?(v.includes('jio')?'JIO SDWAN':v.includes('hughes')?'Hughes SDWAN':'Other SDWAN'):r['Teamviewer ID']?'TeamViewer only':r['VSAT IP']?'VSAT only':'Not available'};
+ const keys=isAct?ST:['JIO SDWAN','Hughes SDWAN','Other SDWAN','TeamViewer only','VSAT only','Not available'];
+ const colors=isAct?COL:['#2f7fd1','#8456c9','#8a94a3','#008C9E','#e8a317','#d64545'];
+ const items=isAct?actRows(A):R,type=isAct?x=>x.Status:kind,count=l=>keys.map(k=>l.filter(x=>type(x)==k).length);
+ const group=g=>[...new Set(items.map(x=>x[g]||'Not set'))].map(v=>[v,count(items.filter(x=>(x[g]||'Not set')==v))]).sort((a,b)=>b[1].reduce((p,q)=>p+q,0)-a[1].reduce((p,q)=>p+q,0));
+ const wb=new ExcelJS.Workbook(),fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c.slice(1)}});let tn=0;
+ const table=(ws,row,cols,data)=>{if(!cols.length||!data.length)return row;ws.addTable({name:'T'+(++tn),ref:'A'+row,headerRow:true,style:{theme:'TableStyleMedium2',showRowStripes:true},columns:cols.map(c=>({name:c,filterButton:true})),rows:data});return row+data.length+3};
+ const d=wb.addWorksheet('Dashboard',{views:[{showGridLines:false}]});d.columns=Array(8).fill({width:23});
+ d.mergeCells('A1:E1');Object.assign(d.getCell('A1'),{value:(isAct?'Activity report':'RO master report')+(isAct&&F.a?': '+F.a:'')+'  |  '+now()+'  |  '+me,fill:fill('#102A43'),font:{bold:true,size:16,color:{argb:'FFFFFFFF'}},alignment:{vertical:'middle'}});d.getRow(1).height=34;
+ const total=count(items),of=k=>total[keys.indexOf(k)]||0;
+ const cards=isAct?[['Activity items',A.length],['Completed',of('Completed')],['Pending',of('Pending')],['RO Offline / Visit Req',of('RO Offline')+of('Visit Req')]]:[['Total ROs',R.length],['SDWAN',R.filter(r=>r['SDWAN IP']).length],['TeamViewer',R.filter(r=>r['Teamviewer ID']).length],['Not available',of('Not available')]];
+ cards.forEach(([k,v],i)=>[[3,k,11],[4,v,26]].forEach(([r,value,size])=>Object.assign(d.getCell(r,i+1),{value,fill:fill(['#14335c','#e8900c','#008C9E','#c0392b'][i]),font:{bold:true,size,color:{argb:'FFFFFFFF'}},alignment:{horizontal:'center'}})));
+ const pic=(url,col,width)=>d.addImage(wb.addImage({base64:url,extension:'png'}),{tl:{col,row:5},ext:{width,height:360}});
+ const gk=isAct?(F.a?'State Office':'Activity Name'):'State Office',canG=vis([gk]).length;
+ pic(donut(isAct?'Status share':'Access type share',keys.map((k,i)=>[k,total[i],colors[i]])),0,420);
+ if(canG)pic(bars((isAct?'Status':'Access type')+' by '+gk+' (top 10)',group(gk),keys,colors),2.8,560);
+ table(d,26,[isAct?'Status':'Access type','Count','Share %'],keys.map((k,i)=>[k,total[i],items.length?Math.round(total[i]/items.length*100):0]));
+ const sm=wb.addWorksheet('Summary');sm.columns=[{width:30},...Array(keys.length+1).fill({width:17})];let row=1;
+ for(const g of vis(isAct?['Activity Name','Oil Co','State Office','DO']:['Oil Co','State Office','DO']))row=table(sm,row,[g,'Total',...keys],group(g).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0),...v]));
+ const sheet=(name,cols,list)=>{if(!cols.length)return;const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});ws.columns=cols.map(c=>({width:/Name|Address/.test(c)?34:18}));if(list.length)table(ws,1,cols,list.map(r=>cols.map(c=>r[c]??'')));else ws.addRow(cols)};
+ if(isAct)sheet('Activities',vis(ACOLS),items);else{sheet('RO Details',vis(all()),R);sheet('Activities',vis(ACOLS),actRows(A));sheet('Network History',vis(['RO Code',...E,'Date','Added By']),[...codes].flatMap(c=>(db.ros[c]?.hist||[]).map(e=>({...e.v,'RO Code':c,Date:e.date,'Added By':e.by}))))}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer({zip:{compression:'DEFLATE'}})]));a.download=isAct?'Activity_report.xlsx':'RO_Site_Master_report.xlsx';a.click()}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)]));a.download='ro_backup.json';a.click()}
+// ---- Firebase sync ----
+let fs,auth,stop=[],synced=new Map(),pending=0,ready=false;
+const SH={ros:100,acts:100,defs:10,notes:20},raw={};
+const shard=(k,n)=>'s'+[...k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%n;
+function flat(){const m=new Map(),add=(col,k,v)=>m.set(JSON.stringify([col,shard(k,SH[col]),k]),JSON.stringify(v));
+ for(const k in db.ros)add('ros',k,db.ros[k]);db.acts.forEach(x=>add('acts',x.code+'|'+x.name,x));(db.defs||[]).forEach(d=>add('defs',d.name,d));(db.notes||[]).forEach(n=>add('notes',String(n.id),n));
+ if(db.extra.length||synced.has('["meta","cfg","extra"]'))m.set('["meta","cfg","extra"]',JSON.stringify(db.extra));
+ for(const r in db.roles)if(r!='Admin')m.set(JSON.stringify(['roles',r,'']),JSON.stringify(db.roles[r]));return m}
+function save(){const next=flat(),docs={};
+ const put_=(key,json)=>{const[col,id,k]=JSON.parse(key);const d=docs[col+'/'+id]||={col,id,d:{},f:[],v:null};
+  if(col=='roles')d.v=json?JSON.parse(json):false;else{d.d[k]=json?JSON.parse(json):firebase.firestore.FieldValue.delete();d.f.push(new firebase.firestore.FieldPath('d',k))}};
+ next.forEach((v,k)=>{if(synced.get(k)!==v)put_(k,v)});synced.forEach((v,k)=>{if(!next.has(k))put_(k,null)});synced=next;
+ const list=Object.values(docs);if(!list.length)return;
+ pending++;status('Saving…');
+ Promise.all(list.map(x=>{const ref=fs.collection(x.col).doc(x.id);return x.col=='roles'?(x.v?ref.set(x.v):ref.delete()):ref.set({d:x.d},{mergeFields:x.f})}))
+  .then(()=>{if(!--pending)status('')}).catch(e=>{pending=0;status('');alert('Not saved online: '+e.message+'\nThe page will reload.');location.reload()})}
+const status=t=>{$('sync').textContent=t};
+window.onbeforeunload=()=>$('sync').textContent?true:undefined;
+function rebuild(col){const all=Object.assign({},...Object.values(raw[col]||{}).map(x=>x.d||{}));
+ if(col=='ros')db.ros=all;else if(col=='acts')db.acts=Object.values(all);else if(col=='defs')db.defs=Object.values(all);else if(col=='notes')db.notes=Object.values(all).sort((a,b)=>a.id-b.id);else if(col=='meta')db.extra=raw.meta.cfg?.d.extra||[];
+ else if(col=='roles')db.roles={Admin:{tabs:[...TABS],hide:[]},...raw.roles};
+ for(const k of[...synced.keys()])if(JSON.parse(k)[0]==col)synced.delete(k);
+ flat().forEach((v,k)=>{if(JSON.parse(k)[0]==col)synced.set(k,v)})}
+let timer;const redraw=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))draw()},300)};
+const fail=e=>{alert('Cannot read the database: '+e.message);logout()};
+function listen(isAdmin){const wait=new Set(['ros','acts','defs','notes','meta','roles']);if(isAdmin)wait.add('users');
+ [...wait].forEach(col=>stop.push(fs.collection(col).onSnapshot(s=>{
+  if(col=='users')db.users=Object.fromEntries(s.docs.map(d=>[d.data().name,{...d.data(),uid:d.id}]));
+  else{raw[col]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));rebuild(col)}
+  wait.delete(col);if(!ready&&!wait.size){ready=true;draw()}else if(ready)redraw()},fail)))}
+function logout(){auth.signOut().finally(()=>location.reload())}
+const mail=n=>n.includes('@')?n.toLowerCase():n.toLowerCase().replace(/\s+/g,'.')+'@romaster.app';
+async function login(){$('er').textContent='Signing in…';try{await auth.signInWithEmailAndPassword(mail($('u').value.trim()),$('pw').value)}catch(e){$('er').textContent=e.code=='auth/network-request-failed'?'No internet connection.':'Incorrect username or password.'}}
+async function saveUser(){const n=$('nu').value.trim(),pw=$('np').value,role=$('ur').value,old=db.users[n];if(!n||!role)return alert('Enter user name and role');
+ if(n==me&&role!='Admin')return alert('You cannot remove your own Admin role');
+ try{if(old){await fs.collection('users').doc(old.uid).update({role});return alert('Role saved. Passwords are changed in the Firebase console.')}
+  if(pw.length<6)return alert('Password needs at least 6 characters');
+  const app=firebase.apps.find(a=>a.name=='add')||firebase.initializeApp(FIREBASE_CONFIG,'add'),a=app.auth();
+  await a.setPersistence('none');const c=await a.createUserWithEmailAndPassword(mail(n),pw);await fs.collection('users').doc(c.user.uid).set({name:n,role});await a.signOut();alert('User created')}catch(e){alert(e.message)}}
+function delUser(n){if(n==me)return alert('You cannot delete yourself');if(confirm('Remove access for '+n+'?'))fs.collection('users').doc(db.users[n].uid).delete().catch(e=>alert(e.message))}
+function restore(el){el.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.ros)throw 0;if(!confirm('Replace the online data with this backup?'))return;
+ db={ros:d.ros,acts:Object.values(Object.fromEntries((d.acts||[]).map(x=>[x.code+'|'+x.name,x]))),defs:d.defs||[...new Set((d.acts||[]).map(x=>x.name))].map(name=>({name,co:''})),notes:d.notes||[],extra:d.extra||[],roles:{...d.roles,Admin:{tabs:[...TABS],hide:[]}},users:db.users};save();draw()}catch(e){alert('Not a valid backup file')}})}
+function start(){if(typeof firebase=='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE'))return $('app').innerHTML='<main><section>Add your keys to firebase-config.js, then reload. An internet connection is needed.</section></main>';
+ firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();draw();
+ auth.onAuthStateChanged(async u=>{if(!u||me)return;try{const p=(await fs.collection('users').doc(u.uid).get()).data();if(!p){await auth.signOut();return $('er').textContent='This account has no access. Ask the admin.'}
+  me=p.name;db.users={[me]:{...p,uid:u.uid}};$('app').innerHTML='<main><section>Loading data…</section></main>';listen(p.role=='Admin')}catch(e){fail(e)}})}
+start();
+</script></body></html>

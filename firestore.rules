@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function member() { return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function admin() { return member() && me().role == 'Admin'; }
+    function tab(t) { return member() && (admin() || get(/databases/$(db)/documents/roles/$(me().role)).data.tabs.hasAny([t, 'Settings'])); }
+
+    match /users/{id}  { allow read: if request.auth != null && (request.auth.uid == id || admin()); allow write: if admin(); }
+    match /roles/{id}  { allow read: if member(); allow write: if admin(); }
+    match /ros/{id}    { allow read: if member(); allow write: if tab('RO details'); }
+    match /acts/{id}   { allow read: if member(); allow write: if tab('Activities'); }
+    match /notes/{id}  { allow read: if member(); allow write: if tab('Notes'); }
+    match /defs/{id}   { allow read: if member(); allow write: if tab('Settings'); }
+    match /meta/{id}   { allow read: if member(); allow write: if tab('Settings'); }
+  }
+}
