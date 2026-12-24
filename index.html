@@ -106,6 +106,15 @@ nav i{display:flex;align-items:center;line-height:1;margin:0}
 .fh{cursor:pointer;margin-bottom:0}.fh::before{content:attr(data-m) " ";color:var(--acc)}section:not(.shut) .fh{margin-bottom:10px}section.shut>:not(.fh){display:none!important}
 .u{width:auto!important;min-width:360px}.u td,.u th{padding:3px 14px!important}.u button{min-width:30px;min-height:26px;padding:1px 6px;font-size:13px}
 .act{padding:10px!important}.act h3{margin-bottom:4px}.act .row{gap:5px;margin:4px 0}.act select,.act input,.act button{font-size:12px;padding:3px 8px;min-height:30px}.act select{max-width:135px}.act input[type=date]{width:128px}.act .row label{display:inline-flex!important;align-items:center;gap:4px}.act td{padding:4px 8px!important}.act td button{min-height:24px;min-width:28px;padding:0 4px}
+.st{width:100%}.st th,.st td{padding:3px 6px!important;font-size:11px!important;text-transform:none;letter-spacing:0;text-align:right;border:0}.st th:first-child,.st td:first-child{text-align:left}.st .sb td{padding:0 6px 4px!important}.st .bar{height:5px;margin:0}
+.act .row{flex-wrap:wrap;align-items:center}.act input[type=file]{max-width:190px}
+@media(min-width:761px){#app:has(nav){display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+#app>nav{grid-column:1;grid-row:1/3;position:sticky;top:0;height:100vh;align-self:start;flex-direction:column;justify-content:flex-start;gap:6px;padding:18px 12px 40px;border:0;overflow-y:auto;background:linear-gradient(180deg,#101d35,#102A43 55%,#0b5661)}
+#app>header{grid-column:2;grid-row:1}#app>main{grid-column:2;grid-row:2;width:100%;max-width:none}
+#app>nav::before{content:"⛽  RO MASTER\A OPERATIONS SUITE";white-space:pre;color:#fff;font-weight:700;line-height:1.8;padding:0 8px 14px;border-bottom:1px solid #ffffff2b;margin-bottom:10px}
+#app>nav::after{content:"Retail Outlet Network\A Operations & Site Intelligence";white-space:pre;color:#a9c0d4;font-size:11px;line-height:1.8;margin-top:auto;padding:12px 8px 0;border-top:1px solid #ffffff2b}
+#app>nav button,body.dark #app>nav button{width:100%;justify-content:flex-start;gap:12px;background:transparent;color:#cfe0ee;border:1px solid transparent;border-radius:12px;box-shadow:none;transform:none;padding:12px 14px}
+#app>nav button:hover{background:#ffffff14}#app>nav button.on,body.dark #app>nav button.on{background:#0b7d86;color:#fff;border-color:#38bdf855}}
 </style></head><body><div id="app"></div><footer class=cr>© Kishore NR. Developed and hosted by Kishore NR.</footer><div id=sync role=status></div>
 <script>
 const M=['Oil Co','State Office','DO','Phase','SAP code','RO Code','RO Name','RO Address','Latitude','Longitude','RO Contact','WSKey','FSE Name','Contract No'];
@@ -182,11 +191,7 @@ Dashboard(){const R=filtered(),codes=new Set(R.map(r=>r['RO Code'])),A=latest().
 </section></div>
  <div class=dash-grid>${cards.map(([k,v,ic,sub,color])=>`<div class=dash-card><div class=metric-top><span>${k}</span><span class=metric-icon>${ic}</span></div><div class=metric>${v}</div><div class=sub>${sub}</div><div class=bar><div style="width:${pct(v,R.length)}%;background:${color};border-radius:20px"></div></div></div>`).join('')}</div>
  <div class=dash-two>
- <section><div class=dash-section-title><h3>Activity Status Snapshot</h3><span class=dash-muted>${A.length} tracked items</span></div>
- <div class=dn style="background:${A.length?`conic-gradient(${pie})`:'var(--line)'}"><b>${A.length}</b></div>
- <div class=row style="justify-content:center;gap:13px">${ST.map((st,i)=>`<span style="font-size:11px;color:#607087"><span class=dot style="background:${COL[i]}"></span>${st} <b style="color:#203149">${n(A,st)}</b></span>`).join('')}</div>
- <div class=bar style="height:9px;margin-top:15px">${ST.map((st,i)=>`<div style="width:${A.length?n(A,st)/A.length*100:0}%;background:${COL[i]}"></div>`).join('')}</div>
- <div class=dash-muted>${pct(done,A.length)}% completion rate · ${pending} pending · ${progress} in progress</div></section>
+ <section><div class=dash-section-title><h3>Activity Status by State Office</h3><span class=dash-muted>${pct(done,A.length)}% completed</span></div>${stateStatus(A)}</section>
  <section><div class=dash-section-title><h3>Activity Performance</h3><span class=dash-muted>By activity</span></div>
  ${db.defs.map(d=>{const l=A.filter(x=>x.name==d.name);return l.length?`<div class=activity-line><b>${h(d.name)}</b><span>${n(l,'Completed')} / ${l.length} completed · ${pct(n(l,'Completed'),l.length)}%</span></div><div class=bar>${ST.map((st,i)=>`<div title="${st}: ${n(l,st)}" style="width:${n(l,st)/l.length*100}%;background:${COL[i]}"></div>`).join('')}</div>`:''}).join('')||'<div class=empty-note>No activities configured yet. Add activities from Settings.</div>'}
  <div class=dash-muted>Status distribution across the selected RO population.</div></section>
@@ -413,6 +418,17 @@ function fold(){const all_=[...document.querySelectorAll('main>section')],title=
 const baseDraw=draw;draw=function(){baseDraw();if(me&&tab=='Settings')fold();relabel()};
 function pubBox(){const c=raw.meta?.public;return`<hr><p><b>Outsiders (public link form)</b></p><label><input type=checkbox id=pon ${c?.on===false?'':'checked'}> Accept submissions</label><p>Fields shown on the form (RO Code is always shown)</p><div class=row>${PUB.filter(f=>f!='RO Code').map(f=>`<label><input type=checkbox class=pf value="${f}" ${!c||c.fields.includes(f)?'checked':''}> ${f}</label>`).join('')}</div><button class=p onclick="savePub()">💾 Save outsider form</button>`}
 function savePub(){fs.collection('meta').doc('public').set({on:$('pon').checked,fields:[...document.querySelectorAll('.pf:checked')].map(x=>x.value)}).then(()=>alert('Outsider form saved'),e=>alert(e.message))}
+// ---- activity toolbar in two lines, state-wise status ----
+function twoLines(){const sec=document.querySelector('main>section.act');if(!sec)return;
+ const [one,two,three]=sec.querySelectorAll(':scope>.row');if(!three)return;
+ [...two.children].slice(0,3).forEach(e=>one.append(e));two.append(...three.children);three.remove();
+ one.childNodes.forEach(n=>{if(n.nodeType==3&&n.nodeValue.includes('Added from'))n.nodeValue='From'});
+ const f=two.querySelector('input[type=file]');if(f)f.parentNode.firstChild.nodeValue='Bulk '}
+const prevDraw=draw;draw=function(){prevDraw();if(me&&tab=='Activities')twoLines()};
+function stateStatus(A){const show=vis(['State Office']).length,g={};
+ A.forEach(x=>{const k=show?db.ros[x.code]?.m['State Office']||'Not set':'All';(g[k]||=[]).push(x)});
+ const line=(name,l)=>`<tr><td><b>${h(name)}</b>${ST.map((st,i)=>`<td>${l.filter(x=>x.status==st).length}`).join('')}<td><b>${l.length}</b><tr class=sb><td colspan=${ST.length+2}><div class=bar>${ST.map((st,i)=>`<div title="${st}" style="width:${l.length?l.filter(x=>x.status==st).length/l.length*100:0}%;background:${COL[i]}"></div>`).join('')}</div>`;
+ return`<div class=w><table class=st><tr><th>State${ST.map((st,i)=>`<th><span class=dot style="background:${COL[i]}"></span>${st}`).join('')}<th>Total</tr>${Object.keys(g).sort().map(k=>line(k,g[k])).join('')}${line('All',A)}</table></div>`}
 function start(){if(typeof firebase=='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE'))return $('app').innerHTML='<main><section>Add your keys to firebase-config.js, then reload. An internet connection is needed.</section></main>';
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();window.onhashchange=()=>location.reload();
  if(location.hash=='#add')return fs.collection('meta').doc('public').get().then(d=>{pubCfg=d.data();publicForm()},()=>publicForm());draw();
