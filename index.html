@@ -115,6 +115,12 @@ nav i{display:flex;align-items:center;line-height:1;margin:0}
 #app>nav::after{content:"Retail Outlet Network\A Operations & Site Intelligence";white-space:pre;color:#a9c0d4;font-size:11px;line-height:1.8;margin-top:auto;padding:12px 8px 0;border-top:1px solid #ffffff2b}
 #app>nav button,body.dark #app>nav button{width:100%;justify-content:flex-start;gap:12px;background:transparent;color:#cfe0ee;border:1px solid transparent;border-radius:12px;box-shadow:none;transform:none;padding:12px 14px}
 #app>nav button:hover{background:#ffffff14}#app>nav button.on,body.dark #app>nav button.on{background:#0b7d86;color:#fff;border-color:#38bdf855}}
+#app>main{align-self:start;margin-top:0;margin-bottom:0}
+main>section:has(#code):only-child,main>section:has(>button[title="Add note"]):not(:has(#nt)){width:fit-content;max-width:100%;padding:8px 12px}
+main>section:has(#code) .row{margin:0}
+.one{flex-wrap:wrap!important;overflow:visible!important;gap:4px!important;margin-bottom:6px}.one>*,.one>.row>*{font-size:11px!important}
+.one select{max-width:105px!important;padding:3px 6px!important;min-height:28px!important}.one input{width:110px!important;padding:3px 6px!important;min-height:28px!important}.one input[type=date]{width:112px!important}
+.one button{min-height:28px!important;min-width:30px!important;padding:1px 5px!important}.one svg{width:18px;height:21px}main>section:has(.one){padding:10px}
 </style></head><body><div id="app"></div><footer class=cr>© Kishore NR. Developed and hosted by Kishore NR.</footer><div id=sync role=status></div>
 <script>
 const M=['Oil Co','State Office','DO','Phase','SAP code','RO Code','RO Name','RO Address','Latitude','Longitude','RO Contact','WSKey','FSE Name','Contract No'];
@@ -429,6 +435,9 @@ function stateStatus(A){const show=vis(['State Office']).length,g={};
  A.forEach(x=>{const k=show?db.ros[x.code]?.m['State Office']||'Not set':'All';(g[k]||=[]).push(x)});
  const line=(name,l)=>`<tr><td><b>${h(name)}</b>${ST.map((st,i)=>`<td>${l.filter(x=>x.status==st).length}`).join('')}<td><b>${l.length}</b><tr class=sb><td colspan=${ST.length+2}><div class=bar>${ST.map((st,i)=>`<div title="${st}" style="width:${l.length?l.filter(x=>x.status==st).length/l.length*100:0}%;background:${COL[i]}"></div>`).join('')}</div>`;
  return`<div class=w><table class=st><tr><th>State${ST.map((st,i)=>`<th><span class=dot style="background:${COL[i]}"></span>${st}`).join('')}<th>Total</tr>${Object.keys(g).sort().map(k=>line(k,g[k])).join('')}${line('All',A)}</table></div>`}
+const lastDraw=draw;draw=function(){lastDraw();if(!me)return;
+ document.querySelectorAll('.one .tool,.one.tool').forEach(e=>e.childNodes.forEach(n=>{if(n.nodeType==3&&n.nodeValue.includes('Added from'))n.nodeValue='From'}));
+ const all_=$('allf');if(all_)all_.parentNode.lastChild.nodeValue=' Apply to all filtered (every page)'};
 function start(){if(typeof firebase=='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE'))return $('app').innerHTML='<main><section>Add your keys to firebase-config.js, then reload. An internet connection is needed.</section></main>';
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();window.onhashchange=()=>location.reload();
  if(location.hash=='#add')return fs.collection('meta').doc('public').get().then(d=>{pubCfg=d.data();publicForm()},()=>publicForm());draw();
